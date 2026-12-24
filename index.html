@@ -6,68 +6,823 @@
 <meta name="description" content="موقع المسلم - رفيقك في طريق الإيمان. القرآن الكريم والأذكار ومواقيت الصلاة.">
 <meta name="theme-color" content="#123b2d">
 <title>موقع المسلم | MOSLIM</title>
+
+<script>
+(function(){
+  const themes = [
+    "green","light","dark","sepia","midnight",
+    "ocean","rose","sand","forest","amoled"
+  ];
+  let theme = "green";
+  try {
+    theme = localStorage.getItem("moslim-theme") || "green";
+  } catch(e) {}
+  if(!themes.includes(theme)) theme = "green";
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
+
 <style>
-:root{--green:#123b2d;--green2:#1c5942;--gold:#c9a85b;--cream:#f7f7f2;--ink:#1c2822;--muted:#68766e;--white:#fff}
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.8}
-header{background:linear-gradient(120deg,#0d2d23,#1c5942);color:white;padding:18px max(5%,calc((100% - 1120px)/2));}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800;letter-spacing:.3px}.brand small{display:block;color:#e7d8ae;font-size:12px;font-weight:400}
-select,button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}header select{background:#fff;color:var(--green)}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}nav a{color:#fff;text-decoration:none;padding:7px 12px;border-radius:9px;font-size:14px}nav a:hover{background:#ffffff20}
-.hero{max-width:1120px;margin:28px auto;padding:45px 24px;text-align:center;background:linear-gradient(135deg,#e9efe8,#fff);border:1px solid #e0e7df;border-radius:22px}
-.hero .bism{color:var(--green2);font-size:20px}.hero h1{font-size:clamp(30px,5vw,48px);color:var(--green);margin:8px 0}.hero p{color:var(--muted);margin:5px}
-main{max-width:1120px;margin:0 auto;padding:0 18px 50px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.card{background:white;border:1px solid #e8ebe5;border-radius:16px;padding:20px;box-shadow:0 5px 18px #173b2b0a}
-.card h2,.section-title{color:var(--green);margin-top:0}.card .icon{font-size:28px}.muted{color:var(--muted);font-size:14px}
-section{margin:28px 0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.action{background:var(--green);color:#fff}.action:hover{background:var(--green2)}.soft{background:#edf3ed;color:var(--green)}
-#surahList{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.surah{background:white;border:1px solid #e5e9e2;border-radius:12px;padding:12px;text-align:right;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
-.surah:hover{border-color:var(--gold)}.prayers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.prayer{background:#f0f5ef;border-radius:12px;padding:12px;text-align:center}.prayer b{display:block;color:var(--green)}
-input{font:inherit;padding:10px;border:1px solid #dce3dc;border-radius:9px;max-width:100%}
-#quranText{white-space:pre-line;line-height:2.4;font-size:20px;color:#254a38}
-footer{text-align:center;background:#102b22;color:#e9eee9;padding:25px 15px}footer span{color:#e7d8ae}
-hr{border:0;border-top:1px solid #e8ece6;margin:18px 0}
-@media(max-width:600px){.hero{margin:16px 12px;padding:30px 15px}nav{gap:2px}nav a{padding:6px 8px;font-size:13px}}
+:root{
+  --green:#123b2d;
+  --green2:#1c5942;
+  --gold:#c9a85b;
+  --cream:#f7f7f2;
+  --ink:#1c2822;
+  --muted:#68766e;
+  --white:#fff;
+  --surface:#fff;
+  --border:#e8ebe5;
+  --hero1:#e9efe8;
+  --hero2:#fff;
+  --soft:#edf3ed;
+  --prayer:#f0f5ef;
+  --header1:#0d2d23;
+  --header2:#1c5942;
+  --footer:#102b22;
+  --accentText:#123b2d;
+  --buttonText:#fff;
+  --quran:#254a38;
+  color-scheme:light;
+}
+
+html[data-theme="light"]{
+  --green:#334b70;
+  --green2:#526d9b;
+  --gold:#a88a45;
+  --cream:#f5f6fa;
+  --ink:#252b36;
+  --muted:#626c7d;
+  --surface:#ffffff;
+  --border:#e0e5ee;
+  --hero1:#e6edf8;
+  --hero2:#ffffff;
+  --soft:#edf0f7;
+  --prayer:#eef1f8;
+  --header1:#334b70;
+  --header2:#526d9b;
+  --footer:#263b59;
+  --accentText:#334b70;
+  --quran:#263b59;
+}
+
+html[data-theme="dark"]{
+  --green:#526d88;
+  --green2:#6584a2;
+  --gold:#d2b778;
+  --cream:#121820;
+  --ink:#edf2f7;
+  --muted:#b1bdca;
+  --surface:#202a35;
+  --border:#354353;
+  --hero1:#263d50;
+  --hero2:#202a35;
+  --soft:#303e4c;
+  --prayer:#293746;
+  --header1:#101820;
+  --header2:#263d50;
+  --footer:#0b1118;
+  --accentText:#c4d9ef;
+  --quran:#edf2f7;
+  color-scheme:dark;
+}
+
+html[data-theme="sepia"]{
+  --green:#62472e;
+  --green2:#92714a;
+  --gold:#b38b50;
+  --cream:#eee4d2;
+  --ink:#51402d;
+  --muted:#78664e;
+  --surface:#f8f0df;
+  --border:#dfcfb5;
+  --hero1:#eaddc7;
+  --hero2:#f8f0df;
+  --soft:#eaddc7;
+  --prayer:#eee1ca;
+  --header1:#62472e;
+  --header2:#92714a;
+  --footer:#503a26;
+  --accentText:#62472e;
+  --quran:#51402d;
+}
+
+html[data-theme="midnight"]{
+  --green:#7056a3;
+  --green2:#866bbd;
+  --gold:#b6a5ed;
+  --cream:#17152f;
+  --ink:#f0eafa;
+  --muted:#bdb4d4;
+  --surface:#24213e;
+  --border:#3d355b;
+  --hero1:#332950;
+  --hero2:#24213e;
+  --soft:#362d50;
+  --prayer:#302a48;
+  --header1:#17152f;
+  --header2:#503b78;
+  --footer:#131126;
+  --accentText:#d5c5ff;
+  --quran:#f0eafa;
+  color-scheme:dark;
+}
+
+html[data-theme="ocean"]{
+  --green:#075985;
+  --green2:#0284c7;
+  --gold:#38a6b8;
+  --cream:#eaf6fc;
+  --ink:#17384b;
+  --muted:#496b80;
+  --surface:#ffffff;
+  --border:#cce4f1;
+  --hero1:#d5edf9;
+  --hero2:#ffffff;
+  --soft:#dceffa;
+  --prayer:#e2f2fb;
+  --header1:#075985;
+  --header2:#0284c7;
+  --footer:#064667;
+  --accentText:#075985;
+  --quran:#174b68;
+}
+
+html[data-theme="rose"]{
+  --green:#9d4260;
+  --green2:#b75476;
+  --gold:#c38c91;
+  --cream:#fff1f4;
+  --ink:#512e3b;
+  --muted:#805d6b;
+  --surface:#fffafb;
+  --border:#efd5df;
+  --hero1:#f8dce6;
+  --hero2:#fffafb;
+  --soft:#f8dce6;
+  --prayer:#fce5ed;
+  --header1:#80334d;
+  --header2:#b75476;
+  --footer:#672c40;
+  --accentText:#9d4260;
+  --quran:#65374a;
+}
+
+html[data-theme="sand"]{
+  --green:#846332;
+  --green2:#a78142;
+  --gold:#c9a85b;
+  --cream:#faf1dc;
+  --ink:#4e3c24;
+  --muted:#786648;
+  --surface:#fff9ea;
+  --border:#e6d6b6;
+  --hero1:#f1e1bd;
+  --hero2:#fff9ea;
+  --soft:#f0e1c3;
+  --prayer:#f5e8cd;
+  --header1:#795a30;
+  --header2:#a78142;
+  --footer:#624927;
+  --accentText:#795a30;
+  --quran:#4e3c24;
+}
+
+html[data-theme="forest"]{
+  --green:#29452e;
+  --green2:#52734d;
+  --gold:#a6ad73;
+  --cream:#e8efdf;
+  --ink:#253b28;
+  --muted:#586e55;
+  --surface:#f7faef;
+  --border:#d2dfc8;
+  --hero1:#d8e6cb;
+  --hero2:#f7faef;
+  --soft:#dce8d2;
+  --prayer:#e3edd9;
+  --header1:#203824;
+  --header2:#52734d;
+  --footer:#1d3020;
+  --accentText:#29452e;
+  --quran:#29452e;
+}
+
+html[data-theme="amoled"]{
+  --green:#3b3528;
+  --green2:#63563b;
+  --gold:#d1b56d;
+  --cream:#000000;
+  --ink:#f2f2f2;
+  --muted:#b6b6b6;
+  --surface:#101010;
+  --border:#303030;
+  --hero1:#151515;
+  --hero2:#080808;
+  --soft:#25221c;
+  --prayer:#181818;
+  --header1:#000000;
+  --header2:#171510;
+  --footer:#000000;
+  --accentText:#e4cc91;
+  --quran:#f2f2f2;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.8;
+}
+
+header{
+  background:linear-gradient(120deg,var(--header1),var(--header2));
+  color:white;
+  padding:18px max(5%,calc((100% - 1120px)/2));
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.brand{
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+
+.brand small{
+  display:block;
+  color:#e7d8ae;
+  font-size:12px;
+  font-weight:400;
+}
+
+.header-controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+select,button{
+  font:inherit;
+  border:0;
+  border-radius:10px;
+  padding:10px 14px;
+  cursor:pointer;
+}
+
+header select{
+  background:var(--surface);
+  color:var(--ink);
+  max-width:100%;
+  border:1px solid var(--border);
+}
+
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+
+nav a{
+  color:#fff;
+  text-decoration:none;
+  padding:7px 12px;
+  border-radius:9px;
+  font-size:14px;
+}
+
+nav a:hover{background:#ffffff20}
+
+.hero{
+  max-width:1120px;
+  margin:28px auto;
+  padding:45px 24px;
+  text-align:center;
+  background:linear-gradient(135deg,var(--hero1),var(--hero2));
+  border:1px solid var(--border);
+  border-radius:22px;
+}
+
+.hero .bism{
+  color:var(--accentText);
+  font-size:20px;
+}
+
+.hero h1{
+  font-size:clamp(30px,5vw,48px);
+  color:var(--accentText);
+  margin:8px 0;
+}
+
+.hero p{color:var(--muted);margin:5px}
+
+main{
+  max-width:1120px;
+  margin:0 auto;
+  padding:0 18px 50px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:16px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 5px 18px #173b2b0a;
+}
+
+.card h2,.section-title{
+  color:var(--accentText);
+  margin-top:0;
+}
+
+.card .icon{font-size:28px}
+.muted{color:var(--muted);font-size:14px}
+
+section{margin:28px 0}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.action,.soft{
+  display:inline-block;
+  padding:10px 14px;
+  border-radius:10px;
+  text-decoration:none;
+}
+
+.action{
+  background:var(--green);
+  color:var(--buttonText);
+}
+
+.action:hover{background:var(--green2)}
+
+.soft{
+  background:var(--soft);
+  color:var(--accentText);
+}
+
+#surahList{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;
+}
+
+.surah{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px;
+  text-align:right;
+  color:var(--ink);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.surah:hover{border-color:var(--gold)}
+
+.prayers{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+}
+
+.prayer{
+  background:var(--prayer);
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+
+.prayer b{
+  display:block;
+  color:var(--accentText);
+}
+
+input{
+  font:inherit;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  max-width:100%;
+  background:var(--surface);
+  color:var(--ink);
+}
+
+#quranText{
+  white-space:pre-line;
+  line-height:2.4;
+  font-size:20px;
+  color:var(--quran);
+}
+
+footer{
+  text-align:center;
+  background:var(--footer);
+  color:#e9eee9;
+  padding:25px 15px;
+}
+
+footer span{color:#e7d8ae}
+
+hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:18px 0;
+}
+
+.contact h2{color:var(--accentText)}
+.contact p{color:var(--muted)}
+
+@media(max-width:600px){
+  .hero{margin:16px 12px;padding:30px 15px}
+  nav{gap:2px}
+  nav a{padding:6px 8px;font-size:13px}
+  .header-controls{gap:8px}
+  header select{padding:8px 10px;font-size:14px}
+}
 </style>
 </head>
+
 <body>
 <header>
- <div class="top"><div class="brand">موقع المسلم <small>MOSLIM · رفيقك في طريق الإيمان</small></div>
- <select id="language" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div>
- <nav><a href="#home" data-i="home">الرئيسية</a><a href="#quran" data-i="quran">القرآن الكريم</a><a href="#prayer" data-i="prayer">مواقيت الصلاة</a><a href="#azkar" data-i="azkar">الأذكار</a><a href="#about" data-i="about">من نحن</a></nav>
+  <div class="top">
+    <div class="brand">
+      موقع المسلم
+      <small>MOSLIM · رفيقك في طريق الإيمان</small>
+    </div>
+
+    <div class="header-controls">
+      <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+
+      <select id="themeSelector" aria-label="المظهر">
+        <option value="green">💚 Islamic Green</option>
+        <option value="light">☀️ Light</option>
+        <option value="dark">🌙 Dark</option>
+        <option value="sepia">📜 Sepia</option>
+        <option value="midnight">🔮 Midnight</option>
+        <option value="ocean">🌊 Ocean</option>
+        <option value="rose">🌸 Rose</option>
+        <option value="sand">🏜️ Sand</option>
+        <option value="forest">🌲 Forest</option>
+        <option value="amoled">⚫ AMOLED</option>
+      </select>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#home" data-i="home">الرئيسية</a>
+    <a href="#quran" data-i="quran">القرآن الكريم</a>
+    <a href="#prayer" data-i="prayer">مواقيت الصلاة</a>
+    <a href="#azkar" data-i="azkar">الأذكار</a>
+    <a href="#about" data-i="about">من نحن</a>
+  </nav>
 </header>
-<div class="hero" id="home"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><h1 data-i="welcome">أهلاً بك في موقع المسلم</h1><p data-i="tagline">رفيقك في طريق الإيمان — علمٌ نافع وذكرٌ وطمأنينة.</p><p id="dailyVerse" class="muted">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ ﴾ — البقرة: 152</p></div>
+
+<div class="hero" id="home">
+  <div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <h1 data-i="welcome">أهلاً بك في موقع المسلم</h1>
+  <p data-i="tagline">رفيقك في طريق الإيمان — علمٌ نافع وذكرٌ وطمأنينة.</p>
+  <p id="dailyVerse" class="muted">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ ﴾ — البقرة: 152</p>
+</div>
+
 <main>
 <section class="grid">
- <article class="card"><div class="icon">📖</div><h2 data-i="quran">القرآن الكريم</h2><p class="muted" data-i="quranDesc">تصفّح سور القرآن الكريم واستمع إلى التلاوة.</p><a class="action" style="display:inline-block;text-decoration:none" href="#quran" data-i="explore">استكشف</a></article>
- <article class="card"><div class="icon">🕌</div><h2 data-i="prayer">مواقيت الصلاة</h2><p class="muted" data-i="prayerDesc">اعرف مواقيت الصلاة حسب المدينة.</p><a class="soft" style="display:inline-block;text-decoration:none" href="#prayer" data-i="viewTimes">عرض المواقيت</a></article>
- <article class="card"><div class="icon">📿</div><h2 data-i="azkar">الأذكار والأدعية</h2><p class="muted" data-i="azkarDesc">أذكار مختارة تعينك على الذكر والدعاء.</p><a class="soft" style="display:inline-block;text-decoration:none" href="#azkar" data-i="readAzkar">اقرأ الأذكار</a></article>
+  <article class="card">
+    <div class="icon">📖</div>
+    <h2 data-i="quran">القرآن الكريم</h2>
+    <p class="muted" data-i="quranDesc">تصفّح سور القرآن الكريم واستمع إلى التلاوة.</p>
+    <a class="action" href="#quran" data-i="explore">استكشف</a>
+  </article>
+
+  <article class="card">
+    <div class="icon">🕌</div>
+    <h2 data-i="prayer">مواقيت الصلاة</h2>
+    <p class="muted" data-i="prayerDesc">اعرف مواقيت الصلاة حسب المدينة.</p>
+    <a class="soft" href="#prayer" data-i="viewTimes">عرض المواقيت</a>
+  </article>
+
+  <article class="card">
+    <div class="icon">📿</div>
+    <h2 data-i="azkar">الأذكار والأدعية</h2>
+    <p class="muted" data-i="azkarDesc">أذكار مختارة تعينك على الذكر والدعاء.</p>
+    <a class="soft" href="#azkar" data-i="readAzkar">اقرأ الأذكار</a>
+  </article>
 </section>
-<section id="quran" class="card"><div class="section-head"><h2 class="section-title" data-i="quran">القرآن الكريم</h2><span class="muted" data-i="quranSource">السور من مصدر القرآن الكريم الرقمي</span></div><div id="surahList"><p data-i="loading">جارٍ تحميل السور...</p></div><hr><div id="reader"><h3 id="surahTitle"></h3><div id="quranText" data-i="chooseSurah">اختر سورة لعرض آياتها.</div></div></section>
-<section id="prayer" class="card"><div class="section-head"><h2 class="section-title" data-i="prayer">مواقيت الصلاة</h2><div><input id="city" value="Tunis" aria-label="City"><button class="action" id="getPrayer" data-i="calculate">اعرض</button></div></div><p class="muted" data-i="cityHint">اكتب اسم مدينتك بالإنجليزية، مثال: Tunis أو Sfax.</p><div id="prayerTimes" class="prayers"></div><p class="muted" id="prayerNote"></p></section>
-<section id="azkar" class="card"><h2 class="section-title" data-i="azkar">الأذكار والأدعية</h2><div class="grid"><div class="prayer"><b data-i="morning">أذكار الصباح</b><p>أصبحنا وأصبح الملك لله، والحمد لله.</p></div><div class="prayer"><b data-i="evening">أذكار المساء</b><p>أمسينا وأمسى الملك لله، والحمد لله.</p></div><div class="prayer"><b data-i="tasbih">التسبيح</b><p id="count">0</p><button class="action" id="tasbih">سبّح</button><button class="soft" id="reset">إعادة</button></div></div><p class="muted" data-i="azkarReminder">هذه أذكار مختصرة؛ يُستحسن الرجوع إلى كتب الأذكار المعتمدة للتفاصيل والأعداد.</p></section>
-<section id="about" class="card"><h2 class="section-title" data-i="about">من نحن</h2><p data-i="aboutText">موقع المسلم مساحة إيمانية رقمية تهدف إلى تسهيل الوصول إلى القرآن الكريم والأذكار ومواقيت الصلاة، ونشر العلم النافع بلغة واضحة وتصميم بسيط.</p><p class="muted" data-i="verify">يرجى التثبت من المسائل الشرعية والرجوع إلى أهل العلم عند الحاجة.</p></section>
+
+<section id="quran" class="card">
+  <div class="section-head">
+    <h2 class="section-title" data-i="quran">القرآن الكريم</h2>
+    <span class="muted" data-i="quranSource">السور من مصدر القرآن الكريم الرقمي</span>
+  </div>
+  <div id="surahList">
+    <p data-i="loading">جارٍ تحميل السور...</p>
+  </div>
+  <hr>
+  <div id="reader">
+    <h3 id="surahTitle"></h3>
+    <div id="quranText" data-i="chooseSurah">اختر سورة لعرض آياتها.</div>
+  </div>
+</section>
+
+<section id="prayer" class="card">
+  <div class="section-head">
+    <h2 class="section-title" data-i="prayer">مواقيت الصلاة</h2>
+    <div>
+      <input id="city" value="Tunis" aria-label="City">
+      <button class="action" id="getPrayer" data-i="calculate">اعرض</button>
+    </div>
+  </div>
+  <p class="muted" data-i="cityHint">اكتب اسم مدينتك بالإنجليزية، مثال: Tunis أو Sfax.</p>
+  <div id="prayerTimes" class="prayers"></div>
+  <p class="muted" id="prayerNote"></p>
+</section>
+
+<section id="azkar" class="card">
+  <h2 class="section-title" data-i="azkar">الأذكار والأدعية</h2>
+  <div class="grid">
+    <div class="prayer">
+      <b data-i="morning">أذكار الصباح</b>
+      <p>أصبحنا وأصبح الملك لله، والحمد لله.</p>
+    </div>
+    <div class="prayer">
+      <b data-i="evening">أذكار المساء</b>
+      <p>أمسينا وأمسى الملك لله، والحمد لله.</p>
+    </div>
+    <div class="prayer">
+      <b data-i="tasbih">التسبيح</b>
+      <p id="count">0</p>
+      <button class="action" id="tasbih" data-i="say">سبّح</button>
+      <button class="soft" id="reset" data-i="reset">إعادة</button>
+    </div>
+  </div>
+  <p class="muted" data-i="azkarReminder">هذه أذكار مختصرة؛ يُستحسن الرجوع إلى كتب الأذكار المعتمدة للتفاصيل والأعداد.</p>
+</section>
+
+<section id="about" class="card">
+  <h2 class="section-title" data-i="about">من نحن</h2>
+  <p data-i="aboutText">موقع المسلم مساحة إيمانية رقمية تهدف إلى تسهيل الوصول إلى القرآن الكريم والأذكار ومواقيت الصلاة، ونشر العلم النافع بلغة واضحة وتصميم بسيط.</p>
+  <p class="muted" data-i="verify">يرجى التثبت من المسائل الشرعية والرجوع إلى أهل العلم عند الحاجة.</p>
+</section>
 </main>
-<footer>© <span id="year"></span> <span>MOSLIM | موقع المسلم</span><br><small data-i="footer">رفيقك في طريق الإيمان</small></footer>
+
+<footer>
+  © <span id="year"></span>
+  <span>MOSLIM | موقع المسلم</span>
+  <br>
+  <small data-i="footer">رفيقك في طريق الإيمان</small>
+</footer>
+
 <script>
 const T={
-ar:{home:"الرئيسية",quran:"القرآن الكريم",prayer:"مواقيت الصلاة",azkar:"الأذكار والأدعية",about:"من نحن",welcome:"أهلاً بك في موقع المسلم",tagline:"رفيقك في طريق الإيمان — علمٌ نافع وذكرٌ وطمأنينة.",quranDesc:"تصفّح سور القرآن الكريم واستمع إلى التلاوة.",prayerDesc:"اعرف مواقيت الصلاة حسب المدينة.",azkarDesc:"أذكار مختارة تعينك على الذكر والدعاء.",explore:"استكشف",viewTimes:"عرض المواقيت",readAzkar:"اقرأ الأذكار",quranSource:"السور من مصدر القرآن الكريم الرقمي",loading:"جارٍ تحميل السور...",chooseSurah:"اختر سورة لعرض آياتها.",calculate:"اعرض",cityHint:"اكتب اسم مدينتك بالإنجليزية، مثال: Tunis أو Sfax.",morning:"أذكار الصباح",evening:"أذكار المساء",tasbih:"التسبيح",azkarReminder:"هذه أذكار مختصرة؛ يُستحسن الرجوع إلى كتب الأذكار المعتمدة للتفاصيل والأعداد.",aboutText:"موقع المسلم مساحة إيمانية رقمية تهدف إلى تسهيل الوصول إلى القرآن الكريم والأذكار ومواقيت الصلاة، ونشر العلم النافع بلغة واضحة وتصميم بسيط.",verify:"يرجى التثبت من المسائل الشرعية والرجوع إلى أهل العلم عند الحاجة.",footer:"رفيقك في طريق الإيمان",loadError:"تعذّر تحميل السور. تحقق من اتصال الإنترنت وحاول مجدداً.",prayerError:"تعذّر جلب المواقيت. تحقق من اسم المدينة والاتصال بالإنترنت.",timesNote:"المواقيت محسوبة آلياً عبر خدمة خارجية وقد تختلف حسب طريقة الحساب المحلية."},
-fr:{home:"Accueil",quran:"Coran",prayer:"Heures de prière",azkar:"Invocations",about:"À propos",welcome:"Bienvenue sur MOSLIM",tagline:"Votre compagnon sur le chemin de la foi.",quranDesc:"Parcourez les sourates du Coran et découvrez la récitation.",prayerDesc:"Consultez les horaires de prière selon votre ville.",azkarDesc:"Des invocations pour vous accompagner au quotidien.",explore:"Découvrir",viewTimes:"Voir les horaires",readAzkar:"Lire les invocations",quranSource:"Sourates fournies par une source numérique du Coran",loading:"Chargement des sourates...",chooseSurah:"Choisissez une sourate pour afficher ses versets.",calculate:"Afficher",cityHint:"Saisissez votre ville en anglais, par exemple Tunis ou Sfax.",morning:"Invocations du matin",evening:"Invocations du soir",tasbih:"Tasbih",azkarReminder:"Cette sélection est courte. Consultez des ouvrages fiables pour les textes et nombres détaillés.",aboutText:"MOSLIM facilite l’accès au Coran, aux invocations et aux horaires de prière dans une interface simple.",verify:"Pour les questions religieuses, référez-vous à des sources fiables et aux personnes de science.",footer:"Votre compagnon sur le chemin de la foi",loadError:"Impossible de charger les sourates. Vérifiez votre connexion.",prayerError:"Impossible de récupérer les horaires. Vérifiez la ville et la connexion.",timesNote:"Les horaires sont calculés par un service externe et peuvent varier selon la méthode locale."},
-en:{home:"Home",quran:"The Quran",prayer:"Prayer Times",azkar:"Duas & Dhikr",about:"About",welcome:"Welcome to MOSLIM",tagline:"Your companion on the path of faith.",quranDesc:"Browse Quran chapters and explore recitation.",prayerDesc:"Check prayer times for your city.",azkarDesc:"Selected remembrances and supplications.",explore:"Explore",viewTimes:"View times",readAzkar:"Read duas",quranSource:"Chapters provided by a digital Quran source",loading:"Loading chapters...",chooseSurah:"Choose a chapter to display its verses.",calculate:"Show",cityHint:"Enter your city in English, for example Tunis or Sfax.",morning:"Morning remembrance",evening:"Evening remembrance",tasbih:"Tasbih counter",azkarReminder:"This is a short selection. Consult trusted references for complete texts and counts.",aboutText:"MOSLIM is a faith-focused space designed to make the Quran, remembrance and prayer times easier to access.",verify:"For religious questions, consult trusted sources and qualified scholars.",footer:"Your companion on the path of faith",loadError:"Could not load chapters. Check your internet connection.",prayerError:"Could not retrieve prayer times. Check the city and connection.",timesNote:"Times are calculated by an external service and may vary by local calculation method."}
+ar:{
+  home:"الرئيسية",
+  quran:"القرآن الكريم",
+  prayer:"مواقيت الصلاة",
+  azkar:"الأذكار والأدعية",
+  about:"من نحن",
+  welcome:"أهلاً بك في موقع المسلم",
+  tagline:"رفيقك في طريق الإيمان — علمٌ نافع وذكرٌ وطمأنينة.",
+  quranDesc:"تصفّح سور القرآن الكريم واستمع إلى التلاوة.",
+  prayerDesc:"اعرف مواقيت الصلاة حسب المدينة.",
+  azkarDesc:"أذكار مختارة تعينك على الذكر والدعاء.",
+  explore:"استكشف",
+  viewTimes:"عرض المواقيت",
+  readAzkar:"اقرأ الأذكار",
+  quranSource:"السور من مصدر القرآن الكريم الرقمي",
+  loading:"جارٍ تحميل السور...",
+  chooseSurah:"اختر سورة لعرض آياتها.",
+  calculate:"اعرض",
+  cityHint:"اكتب اسم مدينتك بالإنجليزية، مثال: Tunis أو Sfax.",
+  morning:"أذكار الصباح",
+  evening:"أذكار المساء",
+  tasbih:"التسبيح",
+  say:"سبّح",
+  reset:"إعادة",
+  azkarReminder:"هذه أذكار مختصرة؛ يُستحسن الرجوع إلى كتب الأذكار المعتمدة للتفاصيل والأعداد.",
+  aboutText:"موقع المسلم مساحة إيمانية رقمية تهدف إلى تسهيل الوصول إلى القرآن الكريم والأذكار ومواقيت الصلاة، ونشر العلم النافع بلغة واضحة وتصميم بسيط.",
+  verify:"يرجى التثبت من المسائل الشرعية والرجوع إلى أهل العلم عند الحاجة.",
+  footer:"رفيقك في طريق الإيمان",
+  loadError:"تعذّر تحميل السور. تحقق من اتصال الإنترنت وحاول مجدداً.",
+  prayerError:"تعذّر جلب المواقيت. تحقق من اسم المدينة والاتصال بالإنترنت.",
+  timesNote:"المواقيت محسوبة آلياً عبر خدمة خارجية وقد تختلف حسب طريقة الحساب المحلية.",
+  theme:"المظهر"
+},
+fr:{
+  home:"Accueil",
+  quran:"Coran",
+  prayer:"Heures de prière",
+  azkar:"Invocations",
+  about:"À propos",
+  welcome:"Bienvenue sur MOSLIM",
+  tagline:"Votre compagnon sur le chemin de la foi.",
+  quranDesc:"Parcourez les sourates du Coran et découvrez la récitation.",
+  prayerDesc:"Consultez les horaires de prière selon votre ville.",
+  azkarDesc:"Des invocations pour vous accompagner au quotidien.",
+  explore:"Découvrir",
+  viewTimes:"Voir les horaires",
+  readAzkar:"Lire les invocations",
+  quranSource:"Sourates fournies par une source numérique du Coran",
+  loading:"Chargement des sourates...",
+  chooseSurah:"Choisissez une sourate pour afficher ses versets.",
+  calculate:"Afficher",
+  cityHint:"Saisissez votre ville en anglais, par exemple Tunis ou Sfax.",
+  morning:"Invocations du matin",
+  evening:"Invocations du soir",
+  tasbih:"Tasbih",
+  say:"Réciter",
+  reset:"Réinitialiser",
+  azkarReminder:"Cette sélection est courte. Consultez des ouvrages fiables pour les textes et nombres détaillés.",
+  aboutText:"MOSLIM facilite l’accès au Coran, aux invocations et aux horaires de prière dans une interface simple.",
+  verify:"Pour les questions religieuses, référez-vous à des sources fiables et aux personnes de science.",
+  footer:"Votre compagnon sur le chemin de la foi",
+  loadError:"Impossible de charger les sourates. Vérifiez votre connexion.",
+  prayerError:"Impossible de récupérer les horaires. Vérifiez la ville et la connexion.",
+  timesNote:"Les horaires sont calculés par un service externe et peuvent varier selon la méthode locale.",
+  theme:"Thème"
+},
+en:{
+  home:"Home",
+  quran:"The Quran",
+  prayer:"Prayer Times",
+  azkar:"Duas & Dhikr",
+  about:"About",
+  welcome:"Welcome to MOSLIM",
+  tagline:"Your companion on the path of faith.",
+  quranDesc:"Browse Quran chapters and explore recitation.",
+  prayerDesc:"Check prayer times for your city.",
+  azkarDesc:"Selected remembrances and supplications.",
+  explore:"Explore",
+  viewTimes:"View times",
+  readAzkar:"Read duas",
+  quranSource:"Chapters provided by a digital Quran source",
+  loading:"Loading chapters...",
+  chooseSurah:"Choose a chapter to display its verses.",
+  calculate:"Show",
+  cityHint:"Enter your city in English, for example Tunis or Sfax.",
+  morning:"Morning remembrance",
+  evening:"Evening remembrance",
+  tasbih:"Tasbih counter",
+  say:"Count",
+  reset:"Reset",
+  azkarReminder:"This is a short selection. Consult trusted references for complete texts and counts.",
+  aboutText:"MOSLIM is a faith-focused space designed to make the Quran, remembrance and prayer times easier to access.",
+  verify:"For religious questions, consult trusted sources and qualified scholars.",
+  footer:"Your companion on the path of faith",
+  loadError:"Could not load chapters. Check your internet connection.",
+  prayerError:"Could not retrieve prayer times. Check the city and connection.",
+  timesNote:"Times are calculated by an external service and may vary by local calculation method.",
+  theme:"Theme"
+}
 };
+
 let lang="ar",count=0;
-function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(T[l][k])e.textContent=T[l][k]});document.getElementById("language").value=l}
+
+function setLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>{
+    const k=e.dataset.i;
+    if(T[l][k]) e.textContent=T[l][k];
+  });
+  document.getElementById("language").value=l;
+  document.getElementById("themeSelector").setAttribute("aria-label",T[l].theme);
+}
+
 document.getElementById("language").addEventListener("change",e=>setLang(e.target.value));
+
+const themeSelector=document.getElementById("themeSelector");
+
+function setTheme(theme){
+  const allowed=[
+    "green","light","dark","sepia","midnight",
+    "ocean","rose","sand","forest","amoled"
+  ];
+  if(!allowed.includes(theme)) theme="green";
+
+  document.documentElement.dataset.theme=theme;
+  themeSelector.value=theme;
+
+  const headerColor=getComputedStyle(document.documentElement)
+    .getPropertyValue("--header1").trim();
+
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute("content",headerColor);
+
+  try{
+    localStorage.setItem("moslim-theme",theme);
+  }catch(e){}
+}
+
+themeSelector.addEventListener("change",e=>setTheme(e.target.value));
+setTheme(document.documentElement.dataset.theme || "green");
+
 document.getElementById("year").textContent=new Date().getFullYear();
-document.getElementById("tasbih").onclick=()=>document.getElementById("count").textContent=++count;
-document.getElementById("reset").onclick=()=>{count=0;document.getElementById("count").textContent=count};
-async function loadSurahs(){const box=document.getElementById("surahList");try{const r=await fetch("https://api.alquran.cloud/v1/surah");if(!r.ok)throw 0;const j=await r.json();box.innerHTML="";j.data.forEach(s=>{const b=document.createElement("button");b.className="surah";b.innerHTML=`<span>${s.number}. ${s.englishName}</span><strong>${s.name}</strong>`;b.onclick=()=>loadSurah(s.number,s.name);box.appendChild(b)})}catch(e){box.textContent=T[lang].loadError}}
-async function loadSurah(n,name){document.getElementById("surahTitle").textContent=name;document.getElementById("quranText").textContent="...";try{const r=await fetch(`https://api.alquran.cloud/v1/surah/${n}`);const j=await r.json();document.getElementById("quranText").textContent=j.data.ayahs.map(a=>a.text+" ۞").join(" ");document.getElementById("reader").scrollIntoView({behavior:"smooth"})}catch(e){document.getElementById("quranText").textContent=T[lang].loadError}}
-async function loadPrayer(){const city=document.getElementById("city").value.trim()||"Tunis";const box=document.getElementById("prayerTimes");box.innerHTML="...";try{const r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Tunisia&method=3`);const j=await r.json();if(j.code!==200)throw 0;const p=j.data.timings;const names=[["Fajr","الفجر"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];box.innerHTML=names.map(([k,a])=>`<div class="prayer"><b>${lang==="ar"?a:k}</b>${p[k]}</div>`).join("");document.getElementById("prayerNote").textContent=T[lang].timesNote}catch(e){box.textContent=T[lang].prayerError}}
+
+document.getElementById("tasbih").onclick=()=>{
+  document.getElementById("count").textContent=++count;
+};
+
+document.getElementById("reset").onclick=()=>{
+  count=0;
+  document.getElementById("count").textContent=count;
+};
+
+async function loadSurahs(){
+  const box=document.getElementById("surahList");
+  try{
+    const r=await fetch("https://api.alquran.cloud/v1/surah");
+    if(!r.ok) throw 0;
+    const j=await r.json();
+    box.innerHTML="";
+    j.data.forEach(s=>{
+      const b=document.createElement("button");
+      b.className="surah";
+      b.innerHTML=`<span>${s.number}. ${s.englishName}</span><strong>${s.name}</strong>`;
+      b.onclick=()=>loadSurah(s.number,s.name);
+      box.appendChild(b);
+    });
+  }catch(e){
+    box.textContent=T[lang].loadError;
+  }
+}
+
+async function loadSurah(n,name){
+  document.getElementById("surahTitle").textContent=name;
+  document.getElementById("quranText").textContent="...";
+  try{
+    const r=await fetch(`https://api.alquran.cloud/v1/surah/${n}`);
+    if(!r.ok) throw 0;
+    const j=await r.json();
+    document.getElementById("quranText").textContent=
+      j.data.ayahs.map(a=>a.text+" ۞").join(" ");
+    document.getElementById("reader").scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    document.getElementById("quranText").textContent=T[lang].loadError;
+  }
+}
+
+async function loadPrayer(){
+  const city=document.getElementById("city").value.trim()||"Tunis";
+  const box=document.getElementById("prayerTimes");
+  box.innerHTML="...";
+  try{
+    const r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Tunisia&method=3`);
+    const j=await r.json();
+    if(j.code!==200) throw 0;
+    const p=j.data.timings;
+    const names=[
+      ["Fajr","الفجر"],
+      ["Dhuhr","الظهر"],
+      ["Asr","العصر"],
+      ["Maghrib","المغرب"],
+      ["Isha","العشاء"]
+    ];
+    box.innerHTML=names.map(([k,a])=>
+      `<div class="prayer"><b>${lang==="ar"?a:k}</b>${p[k]}</div>`
+    ).join("");
+    document.getElementById("prayerNote").textContent=T[lang].timesNote;
+  }catch(e){
+    box.textContent=T[lang].prayerError;
+  }
+}
+
 document.getElementById("getPrayer").onclick=loadPrayer;
-setLang("ar");loadSurahs();loadPrayer();
+setLang("ar");
+loadSurahs();
+loadPrayer();
 </script>
- <script type="module">
+
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -83,29 +838,29 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-async function loadHomeContent() {
-  try {
-    const snapshot = await getDoc(doc(db, "site_content", "home"));
+async function loadHomeContent(){
+  try{
+    const snapshot=await getDoc(doc(db,"site_content","home"));
+    if(snapshot.exists()){
+      const data=snapshot.data();
 
-    if (snapshot.exists()) {
-      const data = snapshot.data();
-
-      if (data.title) {
-        document.querySelector(".hero h1").textContent = data.title;
+      if(data.title){
+        document.querySelector(".hero h1").textContent=data.title;
       }
 
-      if (data.content) {
-        document.querySelector(".hero p:not(#dailyVerse)").textContent = data.content;
+      if(data.content){
+        document.querySelector(".hero p:not(#dailyVerse)").textContent=data.content;
       }
     }
-  } catch (error) {
-    console.error("Firebase:", error);
+  }catch(error){
+    console.error("Firebase:",error);
   }
 }
 
 loadHomeContent();
- </script>
- <div style="text-align:center; padding:30px 15px;">
+</script>
+
+<div class="contact" style="text-align:center; padding:30px 15px;">
   <h2>تواصل معنا</h2>
   <p>نسعد بتواصلكم واقتراحاتكم، ويسرّنا أن نكون قريبين منكم ونرافقكم في رحلتكم نحو العلم النافع والطمأنينة.</p>
 
@@ -113,11 +868,12 @@ loadHomeContent();
      target="_blank"
      rel="noopener noreferrer"
      style="display:inline-flex; align-items:center; gap:10px; color:#C13584; text-decoration:none; font-weight:bold;">
-
     <span style="font-size:25px;">📷</span>
     <span>@qanet_al__muslim</span>
   </a>
 
   <p>معاً نحو الخير، وبالعلم نرتقي.</p>
- </div>
-</body></html>
+</div>
+
+</body>
+</html>
