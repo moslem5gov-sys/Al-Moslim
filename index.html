@@ -875,5 +875,247 @@ loadHomeContent();
   <p>معاً نحو الخير، وبالعلم نرتقي.</p>
 </div>
 
+<!-- MOSLIM Quran Reader -->
+<link rel="stylesheet"
+href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Amiri:wght@400;700&display=swap">
+
+<style>
+#reader {
+  margin-top: 24px;
+}
+
+#moslimReaderTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  margin: 15px 0;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+#moslimReaderTools select,
+#moslimReaderTools button {
+  font: inherit;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+#moslimReaderTools button:hover {
+  border-color: var(--gold);
+}
+
+#surahTitle {
+  text-align: center;
+  color: var(--accentText);
+  font-size: 30px;
+  margin: 20px 0;
+}
+
+#quranText.moslim-mushaf {
+  direction: rtl;
+  text-align: justify;
+  text-align-last: right;
+  white-space: normal;
+  font-family: var(--reader-font, "Amiri Quran", serif);
+  font-size: var(--reader-size, 30px);
+  line-height: 2.5;
+  color: var(--quran);
+  background: var(--surface);
+  border: 3px double var(--gold);
+  border-radius: 14px;
+  padding: clamp(18px, 4vw, 45px);
+  overflow-wrap: break-word;
+}
+
+#quranText .ayah-number {
+  display: inline-block;
+  font-size: .75em;
+  color: var(--accentText);
+  white-space: nowrap;
+  margin: 0 3px;
+  unicode-bidi: isolate;
+}
+
+#quranText .ayah {
+  display: inline;
+}
+
+@media (max-width: 600px) {
+  #moslimReaderTools {
+    gap: 6px;
+  }
+  #quranText.moslim-mushaf {
+    padding: 15px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  const reader = document.getElementById("reader");
+  const qtext = document.getElementById("quranText");
+  const title = document.getElementById("surahTitle");
+
+  const fonts = [
+    ["Amiri Quran", "Amiri Quran"],
+    ["Amiri", "Amiri"],
+    ["Noto Naskh Arabic", "Noto Naskh Arabic"],
+    ["Scheherazade New", "Scheherazade New"]
+  ];
+
+  const labels = {
+    ar: ["نوع الخط", "تكبير الخط", "تصغير الخط"],
+    fr: ["Police", "Agrandir", "Réduire"],
+    en: ["Font", "Increase size", "Decrease size"]
+  };
+
+  const tools = document.createElement("div");
+  tools.id = "moslimReaderTools";
+  tools.hidden = true;
+
+  const fontSelect = document.createElement("select");
+  fonts.forEach(([value, name]) => {
+    fontSelect.add(new Option(name, value));
+  });
+
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.textContent = "A−";
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "A+";
+
+  const sizeLabel = document.createElement("span");
+
+  tools.append(fontSelect, minus, sizeLabel, plus);
+  reader.insertBefore(tools, title);
+
+  let font = "Amiri Quran";
+  let size = 30;
+  let requestId = 0;
+
+  try {
+    const savedFont = localStorage.getItem("moslim-font");
+    const savedSize = Number(localStorage.getItem("moslim-size"));
+
+    if (fonts.some(([value]) => value === savedFont)) {
+      font = savedFont;
+    }
+
+    if (savedSize >= 20 && savedSize <= 52) {
+      size = savedSize;
+    }
+  } catch (e) {}
+
+  function applySettings() {
+    qtext.style.setProperty("--reader-font", `"${font}"`);
+    qtext.style.setProperty("--reader-size", size + "px");
+
+    fontSelect.value = font;
+    sizeLabel.textContent = size;
+
+    try {
+      localStorage.setItem("moslim-font", font);
+      localStorage.setItem("moslim-size", size);
+    } catch (e) {}
+  }
+
+  function updateLabels() {
+    const l = labels[document.documentElement.lang] || labels.ar;
+    fontSelect.setAttribute("aria-label", l[0]);
+    plus.setAttribute("aria-label", l[1]);
+    minus.setAttribute("aria-label", l[2]);
+  }
+
+  fontSelect.onchange = () => {
+    font = fontSelect.value;
+    applySettings();
+  };
+
+  plus.onclick = () => {
+    size = Math.min(52, size + 2);
+    applySettings();
+  };
+
+  minus.onclick = () => {
+    size = Math.max(20, size - 2);
+    applySettings();
+  };
+
+  document.getElementById("language")
+    .addEventListener("change", updateLabels);
+
+  applySettings();
+  updateLabels();
+
+  function arabicNumber(n) {
+    return String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  }
+
+  window.loadSurah = async function (n, name) {
+    const current = ++requestId;
+
+    title.textContent = name;
+    qtext.classList.remove("moslim-mushaf");
+    qtext.textContent = "...";
+    tools.hidden = true;
+    tools.style.display = "none";
+
+    try {
+      const response = await fetch(
+        `https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`
+      );
+
+      if (!response.ok) throw new Error("Load failed");
+
+      const result = await response.json();
+
+      if (current !== requestId) return;
+
+      if (!result.data || !Array.isArray(result.data.ayahs)) {
+        throw new Error("Invalid response");
+      }
+
+      qtext.replaceChildren();
+      qtext.classList.add("moslim-mushaf");
+      qtext.removeAttribute("data-i");
+
+      result.data.ayahs.forEach(ayah => {
+        const verse = document.createElement("span");
+        verse.className = "ayah";
+        verse.textContent = ayah.text + " ";
+
+        const number = document.createElement("span");
+        number.className = "ayah-number";
+        number.textContent =
+          "﴿" + arabicNumber(ayah.numberInSurah) + "﴾";
+
+        qtext.append(verse, number, " ");
+      });
+
+      tools.hidden = false;
+      tools.style.display = "flex";
+
+      reader.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    } catch (error) {
+      if (current !== requestId) return;
+      qtext.textContent = T[lang].loadError;
+    }
+  };
+})();
+</script>
 </body>
 </html>
